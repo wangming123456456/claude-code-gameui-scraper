@@ -40,7 +40,34 @@ $pages = $r.Content | ConvertFrom-Json
 $target = $pages | Where-Object { $_.url -like "*game/{GAME_ID}*" } | Select-Object -First 1
 ```
 
-### Step 3: Extract All imgv IDs
+### Step 3: Scroll to Load ALL Images
+
+**CRITICAL:** The page lazily loads images. Without scrolling, only ~50 images are visible. Scroll multiple times to trigger all lazy loads:
+
+```javascript
+(function() {
+    return new Promise(function(resolve) {
+        var totalHeight = 0;
+        var scrollStep = function() {
+            window.scrollTo(0, document.body.scrollHeight);
+            totalHeight = document.body.scrollHeight;
+            setTimeout(function() {
+                var newHeight = document.body.scrollHeight;
+                if (newHeight > totalHeight) {
+                    scrollStep();
+                } else {
+                    resolve('done, height: ' + newHeight);
+                }
+            }, 2000);
+        };
+        scrollStep();
+    });
+})()
+```
+
+Wait 4-6 seconds after scrolling before extracting.
+
+### Step 4: Extract All imgv IDs
 
 Connect to `$target.webSocketDebuggerUrl` via `System.Net.WebSockets.ClientWebSocket` and evaluate:
 
@@ -57,7 +84,7 @@ Connect to `$target.webSocketDebuggerUrl` via `System.Net.WebSockets.ClientWebSo
 
 Deduplicate by `id`. Expect 20-100 real images (much more than visible thumbnails).
 
-### Step 4: Download All Images
+### Step 5: Download All Images
 
 ```powershell
 $headers = @{
@@ -69,7 +96,7 @@ $headers = @{
 
 Save to `~/Desktop/{GameName}_UI/`.
 
-### Step 5: Report to User
+### Step 6: Report to User
 
 Summarize: image count, total size, largest/smallest file, output folder path.
 
