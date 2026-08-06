@@ -1,0 +1,18 @@
+# 游戏UI素材（大文件，本地备份即可）
+游戏UI素材/
+
+# 花瓣素材
+花瓣素材/
+
+# Node modules
+node_modules/
+
+# VSCode
+.vscode/
+
+# Agent skills (managed by Claude)
+.agents/
+
+# Temp files
+tmp_*.json
+tmp_*.mjs
